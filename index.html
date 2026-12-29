@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#151619" />
+    <meta
+      name="description"
+      content="明日方舟：终末地 2.0 国服周年日历。横向浏览卡池、武库、活动与联动，查询关键日期和领取条件。"
+    />
+    <title>苍白的终结者 · 终末地版本日历</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="preload" href="art/cover.webp" as="image" />
+    <script defer src="data.js"></script>
+    <script defer src="site.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a href="./" class="brand" aria-label="终末地日历首页"
+          ><img src="mark.svg" width="36" height="36" alt="" />终末地<span
+            >ENDFIELD</span
+          ></a
+        >
+        <nav aria-label="视图">
+          <button id="timeline" aria-pressed="true">
+            <i data-i="time"></i>版本日历</button
+          ><button id="tasks" aria-pressed="false">
+            <i data-i="list"></i>活动清单 <span id="count">0/28</span>
+          </button>
+        </nav>
+        <div class="actions">
+          <button id="find" aria-label="搜索活动" title="搜索活动 (/)">
+            <i data-i="search"></i></button
+          ><button id="help" aria-label="使用帮助" title="使用帮助">
+            <i data-i="help"></i></button
+          ><a
+            class="save"
+            href="endfield.ics"
+            download="终末地2.0活动.ics"
+            aria-label="导出日历文件"
+            title="下载 20 条关键日程（ICS）"
+            ><i data-i="save"></i><span>导出日历</span></a
+          >
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="wrap cover">
+          <img
+            class="illustration"
+            src="art/cover.webp"
+            alt=""
+            fetchpriority="high"
+            width="960"
+            height="510"
+          />
+          <div class="heroText">
+            <div class="version"><strong>V2.0</strong> 一周年庆典</div>
+            <h1>苍白的终结者</h1>
+            <div class="period">
+              <i data-i="calendar"></i>2026.12.30 <span>—</span> 2027.01.31
+              <small>国服 · UTC+8</small>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <div id="tools">
+          <div class="bar">
+            <div id="filters" role="group" aria-label="按分类筛选"></div>
+            <div class="controls">
+              <button id="today"><i data-i="aim"></i><span>今天</span></button
+              ><label class="zoom"
+                ><select id="zoom" aria-label="时间轴缩放">
+                  <option value="0">标准视图</option>
+                  <option value="1">紧凑视图</option>
+                  <option value="2">宽松视图</option></select
+                ><i data-i="down"></i
+              ></label>
+              <div class="arrows">
+                <button id="prev" aria-label="向前翻页" title="向前翻页">
+                  <i data-i="prev"></i></button
+                ><button id="next" aria-label="向后翻页" title="向后翻页">
+                  <i data-i="next"></i>
+                </button>
+              </div>
+            </div>
+            <label class="remaining" hidden
+              ><input id="pending" type="checkbox" /> 仅看未核对</label
+            >
+          </div>
+          <div id="calendarHead">
+            <button
+              class="corner"
+              id="jump"
+              aria-label="选择日期定位"
+              title="跳转到日期"
+            >
+              <i data-i="calendar"></i><span id="month">12 月</span
+              ><i data-i="down"></i>
+            </button>
+            <div class="clip"><div id="dates"></div></div>
+          </div>
+          <div class="positioner">
+            <span><i data-i="drag"></i>左右拖动</span
+            ><input
+              type="range"
+              id="range"
+              aria-label="时间轴位置"
+              min="0"
+              max="1000"
+              value="0"
+              step="1"
+            />
+          </div>
+        </div>
+        <div id="board">
+          <div
+            id="scroller"
+            tabindex="0"
+            role="region"
+            aria-label="版本时间轴，可左右拖动或使用方向键翻阅"
+          >
+            <div id="lanes"></div>
+          </div>
+          <div id="notes"></div>
+          <aside id="unscheduled"></aside>
+        </div>
+        <div id="checklist" hidden></div>
+      </div>
+      <noscript
+        >打开 JavaScript 即可查看互动日历。也可<a href="endfield.ics"
+          >下载关键日期</a
+        >。</noscript
+      >
+    </main>
+    <footer class="wrap">
+      <div>明日方舟：终末地　/　国服玩家整理　·　2026.12.30</div>
+      <div>
+        配图 © HYPERGRYPH　<a
+          href="https://www.taptap.cn/moment/887085395395741604?group_id=323017"
+          target="_blank"
+          rel="noopener"
+          >官方前瞻</a
+        >　<button id="back">返回顶部</button>
+      </div>
+    </footer>
+    <dialog id="dialog" aria-labelledby="title">
+      <div id="inside"></div>
+      <button id="close" aria-label="关闭"><i data-i="x"></i></button>
+    </dialog>
+    <div id="status" class="sr" aria-live="polite"></div>
+  </body>
+</html>

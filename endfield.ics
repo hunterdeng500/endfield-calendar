@@ -1,0 +1,242 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Game Calendar//Endfield CN 202701//ZH
+CALSCALE:GREGORIAN
+X-WR-CALNAME:终末地 2.0 国服一月日程
+BEGIN:VEVENT
+UID:endfield-cn-20261230-book@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:终末地｜预约 2.0 并浏览导览领 2,000 玉
+DESCRIPTION:建议 1 月 6 日晚前完成。记得浏览后手动领取
+ ，再核对邮件。（北京时间）\nhttps://endfield.hypergryph.com/
+ version_briefing/latest?source_from=official
+URL:https://endfield.hypergryph.com/version_briefing/latest?source_from=of
+ ficial
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20261230-code@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:终末地｜兑换 ENDFIELDV2
+DESCRIPTION:可领折金票 107,000 和一周年纪念透卡贴纸。（
+ 北京时间）\nhttps://www.taptap.cn/moment/887085395395741604?group_id
+ =323017
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20261231-san@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:终末地｜04:00 理智补给开启
+DESCRIPTION:每日完成指定任务，1 月 7 日 04:00 截止。（北
+ 京时间）\nhttps://endfield.hypergryph.com/news/5979
+URL:https://endfield.hypergryph.com/news/5979
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270101-pop@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:终末地｜五城周年快闪开幕
+DESCRIPTION:1 至 3 日预约制。广州至 28 日，其余四城至 30 
+ 日。（北京时间）\nhttps://www.sina.cn/news/detail/537998230762729
+ 9.html
+URL:https://www.sina.cn/news/detail/5379982307627299.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270101-concert@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270104
+SUMMARY:终末地｜上海终末回响现场演出
+DESCRIPTION:1 月 1 至 3 日每天 12:00 和 19:30 各一场，需持票
+ 。（北京时间）\nhttps://www.taptap.cn/moment/875754406040047006?gr
+ oup_id=323017
+URL:https://www.taptap.cn/moment/875754406040047006?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270106-finish@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:终末地｜建议今天领完旧版奖励和预约
+DESCRIPTION:核对竞技大会、萝卜兑换、阵列建设、网页分
+ 拣、米米诺和答谢邮件。导览奖励请在今晚完成，勿等
+ 明早。（北京时间）\nhttps://endfield.hypergryph.com/news/5979
+URL:https://endfield.hypergryph.com/news/5979
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270107-login@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:终末地｜2.0 开启 · 登录与月卡
+DESCRIPTION:更新后可领 2,000 玉和庆典月卡，另查庆典赠礼
+ 、宏运连连乐与佩丽卡服装。（北京时间）\nhttps://www.ta
+ ptap.cn/moment/887085395395741604?group_id=323017
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270107-war@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:终末地｜华法琳与赤红道标开放
+DESCRIPTION:更新后开启，华法琳特许寻访至 1 月 28 日 11:59
+ 。检查七日签到。（北京时间）\nhttps://www.taptap.cn/moment/
+ 887085395395741604?group_id=323017
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270107-map@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:终末地｜白垩洲与罗德岛开放
+DESCRIPTION:可在满足前期进度后使用主线先行解锁。同步
+ 关注「直到世界尽头」「远洲航路」与解离赛季。（北
+ 京时间）\nhttps://www.taptap.cn/moment/887085395395741604?group_id=32
+ 3017
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270110-concert@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:终末地｜19:30 终末回响完整演出播出
+DESCRIPTION:北京时间 19:30 全球同步播出「镌宇留声」。（
+ 北京时间）\nhttps://www.taptap.cn/moment/875754406040047006?group_id
+ =323017
+URL:https://www.taptap.cn/moment/875754406040047006?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270111-week@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:终末地｜周行游记开启
+DESCRIPTION:完成每周事务进度节点，用明信片换礼物。（
+ 北京时间）\nhttps://www.taptap.cn/moment/887085395395741604?group_id
+ =323017
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270113-pizza@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:终末地｜必胜客联动预售
+DESCRIPTION:按官方后续公告核对参与门店和套餐。（北京
+ 时间）\nhttps://www.taptap.cn/app/232326/topic?type=official
+URL:https://www.taptap.cn/app/232326/topic?type=official
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270114-pizza@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:终末地｜终末地必胜派对上线
+DESCRIPTION:必胜客中国大陆联动正式开始。（北京时间）\n
+ https://www.taptap.cn/app/232326/topic?type=official
+URL:https://www.taptap.cn/app/232326/topic?type=official
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270121-supply@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:终末地｜理智补给新一轮开启
+DESCRIPTION:查看本期任务与结束时间。（北京时间）\nhttps:
+ //www.taptap.cn/moment/887085395395741604?group_id=323017
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270122-choose@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:终末地｜周年日 · 领取两份六星自选
+DESCRIPTION:常驻干员五选一，指定武器十五选一。检查前
+ 行足迹年度回顾及影拓丰碑更新。（北京时间）\nhttps://
+ www.taptap.cn/moment/887085395395741604?group_id=323017
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270122-zhuang@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:终末地｜12:00 庄方宜与孤舟复刻
+DESCRIPTION:截至 2 月 12 日 11:59。重构寻访与申领。（北京
+ 时间）\nhttps://www.taptap.cn/moment/887085395395741604?group_id=32301
+ 7
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270127-war@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:终末地｜建议今天核对华法琳池与凭证
+DESCRIPTION:明天 11:59 华法琳特许寻访结束，注意对应凭证
+ 和签到。（北京时间）\nhttps://www.taptap.cn/moment/887085395395
+ 741604?group_id=323017
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270128-nam@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:终末地｜11:59 华法琳结束，12:00 南契开启
+DESCRIPTION:南契与惊雷中午上线，查看金枝萌发签到。（
+ 北京时间）\nhttps://www.taptap.cn/moment/887085395395741604?group_id
+ =323017
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270128-rogue@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:终末地｜破碎协议与游移赛季开启
+DESCRIPTION:范本构筑开放，战争回响赛季轮换。（北京时
+ 间）\nhttps://www.taptap.cn/moment/887085395395741604?group_id=323017
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:endfield-cn-20270131-festival@calendar.local
+DTSTAMP:20261229T195500Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:终末地｜19:00 新春庆生会首播
+DESCRIPTION:与万物逢春。请核对官方播放入口。（北京时
+ 间）\nhttps://www.taptap.cn/moment/887085395395741604?group_id=323017
+URL:https://www.taptap.cn/moment/887085395395741604?group_id=323017
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
