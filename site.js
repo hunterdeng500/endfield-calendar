@@ -52,30 +52,24 @@ const tracks = [
   [
     [
       [
-        "rossi",
-        -1,
-        7,
+        "rossi", -0.5, 21,
         "洛茜 · 绯红瑰宝",
         "12.16 — 01.07 维护前",
         "red",
         "重构寻访",
       ],
       [
-        "war",
-        7,
-        28.5,
+        "war", 21, 42.5,
         "华法琳 · 罗德岛的血脉",
         "01.07 更新后 — 01.28 11:59",
         "wine",
         "特许寻访",
       ],
-      ["nam", 28.5, 32, "南契", "01.28 12:00 起", "amber", "特许寻访"],
+      ["nam", 42.5, 46, "南契", "01.28 12:00 起", "amber", "特许寻访"],
     ],
     [
       [
-        "zhuang",
-        22.5,
-        32,
+        "zhuang", 36.5, 46,
         "庄方宜 · 枝上青霆",
         "01.22 12:00 — 02.12 11:59",
         "green",
@@ -86,9 +80,7 @@ const tracks = [
   [
     [
       [
-        "rossi",
-        -1,
-        7,
+        "rossi", -0.5, 21,
         "狼之绯",
         "12.16 — 01.07 维护前",
         "night",
@@ -96,9 +88,7 @@ const tracks = [
         "wolf",
       ],
       [
-        "war",
-        7,
-        32,
+        "war", 21, 46,
         "赤红道标",
         "01.07 更新后 · 跨三期特许寻访",
         "wine",
@@ -106,12 +96,10 @@ const tracks = [
         "sword",
       ],
     ],
-    [["nam", 28.5, 32, "惊雷", "01.28 12:00 起", "amber", "", "gun"]],
+    [["nam", 42.5, 46, "惊雷", "01.28 12:00 起", "amber", "", "gun"]],
     [
       [
-        "zhuang",
-        22.5,
-        32,
+        "zhuang", 36.5, 46,
         "孤舟",
         "01.22 12:00 — 02.12 11:59",
         "green",
@@ -123,18 +111,14 @@ const tracks = [
   [
     [
       [
-        "book",
-        -1,
-        7.16,
+        "book", 13, 21.16,
         "新版本导览",
         "预约及浏览 · 2,000 嵌晶玉",
         "blue",
         "预约奖励",
       ],
       [
-        "login",
-        7.16,
-        22,
+        "login", 21.16, 36,
         "周年庆典月卡",
         "01.07 更新后 · 最高 6,000 嵌晶玉",
         "gold",
@@ -143,9 +127,7 @@ const tracks = [
         1,
       ],
       [
-        "choose",
-        22,
-        32,
+        "choose", 36, 46,
         "六星干员与武器自选",
         "01.22 — 下次维护前",
         "violet",
@@ -153,11 +135,9 @@ const tracks = [
       ],
     ],
     [
-      ["free", -1, 7, "行军者的报到", "满潜米米诺与明日之星", "cyan"],
+      ["free", 13, 21, "行军者的报到", "满潜米米诺与明日之星", "cyan"],
       [
-        "three",
-        7,
-        22,
+        "three", 21, 36,
         "庆典赠礼",
         "版本期间 · 三日签到与免费服装",
         "blue",
@@ -165,16 +145,14 @@ const tracks = [
         "three",
         1,
       ],
-      ["look", 22, 32, "前行足迹", "01.22 年度回顾", "night", "", "look", 1],
+      ["look", 36, 46, "前行足迹", "01.22 年度回顾", "night", "", "look", 1],
     ],
   ],
   [
     [
-      ["finish", -1, 7, "旧版限时活动", "竞技大会、萝卜游乐等四项", "amber"],
+      ["finish", 13, 21, "旧版限时活动", "竞技大会、萝卜游乐等四项", "amber"],
       [
-        "map",
-        7,
-        22,
+        "map", 21, 36,
         "白垩洲与罗德岛",
         "01.07 更新后 · 可先行解锁",
         "blue",
@@ -183,9 +161,7 @@ const tracks = [
         1,
       ],
       [
-        "ink",
-        22,
-        32,
+        "ink", 36, 46,
         "影拓丰碑 · 墨绘生灵",
         "01.22 玩法更新",
         "night",
@@ -195,11 +171,9 @@ const tracks = [
       ],
     ],
     [
-      ["san", 0, 7.16, "理智补给", "12.31 04:00 — 01.07 04:00", "green"],
+      ["san", 14, 21.16, "理智补给", "12.31 04:00 — 01.07 04:00", "green"],
       [
-        "story",
-        7.16,
-        11,
+        "story", 21.16, 25,
         "直到世界尽头",
         "01.07 更新后",
         "wine",
@@ -207,17 +181,15 @@ const tracks = [
         "story",
         1,
       ],
-      ["week", 11, 21, "周行游记", "01.11 开启", "gold", "", "week", 1],
-      ["supply", 21, 28, "理智补给", "01.21 开启", "green", "", "san", 1],
-      ["rogue", 28, 32, "破碎协议", "01.28 开启", "night", "", "rogue", 1],
+      ["week", 25, 35, "周行游记", "01.11 开启", "gold", "", "week", 1],
+      ["supply", 35, 42, "理智补给", "01.21 开启", "green", "", "san", 1],
+      ["rogue", 42, 46, "破碎协议", "01.28 开启", "night", "", "rogue", 1],
     ],
   ],
   [
     [
       [
-        "pop",
-        1,
-        31,
+        "pop", 15, 45,
         "一周年主题快闪",
         "01.01 — 01.30 · 广州至 01.28",
         "cyan",
@@ -225,12 +197,10 @@ const tracks = [
       ],
     ],
     [
-      ["concert", 1, 4, "终末回响", "01.01 – 03 上海", "gold"],
-      ["concert", 10, 13, "线上播出", "01.10 19:30", "night", "", "concert", 1],
+      ["concert", 15, 18, "终末回响", "01.01 – 03 上海", "gold"],
+      ["concert", 24, 27, "线上播出", "01.10 19:30", "night", "", "concert", 1],
       [
-        "pizza",
-        13,
-        23,
+        "pizza", 27, 37,
         "必胜客 · 终末地必胜派对",
         "01.13 预售 · 01.14 上线",
         "red",
@@ -239,9 +209,7 @@ const tracks = [
         1,
       ],
       [
-        "festival",
-        24,
-        32,
+        "festival", 38, 46,
         "新春庆生会",
         "01.31 19:00",
         "violet",
@@ -263,8 +231,8 @@ const group = (e) =>
         : 1
       : e.g + 1;
 const matches = (e, g) => !g || group(e) === g || (g === 2 && e.g === 1);
-const epoch = Date.UTC(2026, 11, 30),
-  days = Array.from({ length: 33 }, (_, i) => new Date(epoch + i * 86400000));
+const epoch = Date.UTC(2026, 11, 16),
+  days = Array.from({ length: 47 }, (_, i) => new Date(epoch + i * 86400000));
 const indexToday = Math.floor((Date.now() + 8 * 36e5 - epoch) / 86400000);
 let active = 0,
   checking = false,
@@ -282,11 +250,11 @@ try {
   storageOk = false;
 }
 const fmt = (i) =>
-  (i < 2 ? "12." : "01.") + String(days[i].getUTCDate()).padStart(2, "0");
+  (i < 16 ? "12." : "01.") + String(days[i].getUTCDate()).padStart(2, "0");
 const classDay = (i) =>
   (i === indexToday ? " current" : "") +
   ([0, 6].includes(days[i].getUTCDay()) ? " weekend" : "") +
-  ([8, 23, 29].includes(i) ? " important" : "");
+  ([22, 37, 43].includes(i) ? " important" : "");
 $("#dates").innerHTML = days
   .map(
     (d, i) =>
@@ -297,7 +265,7 @@ $("#dates").innerHTML = days
       '" aria-label="查看 ' +
       fmt(i) +
       ' 的活动"><b>' +
-      ([0, 2].includes(i) ? fmt(i) : fmt(i).slice(-2)) +
+      ([0, 16].includes(i) ? fmt(i) : fmt(i).slice(-2)) +
       "</b><small>" +
       (i === indexToday ? "今天" : "周" + "日一二三四五六"[d.getUTCDay()]) +
       "</small></button>",
@@ -385,7 +353,7 @@ $("#lanes").innerHTML =
           .map(
             (row) =>
               '<div class="row' +
-              (row[0][1] > 20 ? " extra" : "") +
+              (row[0][1] > 34 ? " extra" : "") +
               '" data-from="' +
               (row[0][1] + 1) +
               '">' +
@@ -615,7 +583,7 @@ function layout(index) {
   root.style.setProperty("--space", space + "px");
   root.style.setProperty(
     "--thumb",
-    Math.min(100, (100 * space) / (33 * step)) + "%",
+    Math.min(100, (100 * space) / (47 * step)) + "%",
   );
   sc.scrollLeft = index * step;
   sync();
@@ -627,13 +595,13 @@ const clip = $(".clip"),
 function sync() {
   if (checking) return;
   let x = sc.scrollLeft,
-    max = 33 * step - space;
+    max = 47 * step - space;
   saved = x / step;
   clip.scrollLeft = x;
   slider.value = max > 0 ? (1000 * x) / max : 0;
   let left = Math.max(0, Math.floor(saved + 0.001)),
-    right = Math.min(32, Math.ceil((x + space) / step) - 1);
-  let m = left < 2 ? "12 月" : "1 月";
+    right = Math.min(46, Math.ceil((x + space) / step) - 1);
+  let m = left < 16 ? "12 月" : "1 月";
   if (month.textContent !== m) month.textContent = m;
   let label = fmt(left) + " 至 " + fmt(right);
   if (slider.getAttribute("aria-valuetext") !== label)
@@ -659,7 +627,7 @@ const turn = (dir) =>
   );
 sc.addEventListener("scroll", sync, { passive: true });
 slider.oninput = () => {
-  sc.scrollLeft = ((33 * step - space) * slider.value) / 1000;
+  sc.scrollLeft = ((47 * step - space) * slider.value) / 1000;
 };
 prev.onclick = () => turn(-1);
 next.onclick = () => turn(1);
@@ -668,9 +636,9 @@ $("#jump").onclick = () =>
   show(
     '<h2 id="title">跳转到日期</h2><div class="shortcuts">' +
       [
-        [8, "01.07 版本更新"],
-        [23, "01.22 一周年"],
-        [29, "01.28 南契"],
+        [22, "01.07 版本更新"],
+        [37, "01.22 一周年"],
+        [43, "01.28 南契"],
       ]
         .map(([i, s]) => '<button data-jump="' + i + '">' + s + "</button>")
         .join("") +
@@ -693,9 +661,9 @@ $("#today").onclick = () => {
   $$(".selectedDay").forEach((el) => el.classList.remove("selectedDay"));
   scroll(Math.max(0, indexToday - 1) * step);
 };
-if (indexToday < 0 || indexToday > 32) {
+if (indexToday < 0 || indexToday > 46) {
   $("#today span").textContent = "版本日";
-  $("#today").onclick = () => scroll(8 * step);
+  $("#today").onclick = () => scroll(22 * step);
 }
 $("#timeline").onclick = () => view(false);
 $("#tasks").onclick = () => view(true);
@@ -805,7 +773,7 @@ document.addEventListener("keydown", (e) => {
     PageUp: x - space + step,
     PageDown: x + space - step,
     Home: 0,
-    End: 33 * step,
+    End: 47 * step,
   }[e.key];
   if (pos !== undefined) {
     e.preventDefault();
