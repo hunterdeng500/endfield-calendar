@@ -576,7 +576,7 @@ h1 {
 }
 .tracks {
   display: grid;
-  width: calc(33 * var(--day));
+  width: calc(47 * var(--day));
   gap: 7px;
   padding: 10px 0;
 }
