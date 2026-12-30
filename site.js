@@ -675,13 +675,30 @@ function sync() {
     lane.rows.forEach((row, i) => { if (row.hidden === shown[i]) row.hidden = !shown[i]; });
   }
 }
-function scroll(x) {
+function scroll(x, instant = false) {
+  const max = Math.max(0, dayCount * step - space);
+  const left = Math.max(0, Math.min(max, x));
   sc.scrollTo({
-    left: x,
-    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+    left,
+    behavior: instant || matchMedia("(prefers-reduced-motion: reduce)").matches
       ? "instant"
       : "smooth",
   });
+  if (instant) sync();
+}
+// Jump directly instead of animating across hundreds of dates. The visible row
+// count changes by version; an interrupted smooth scroll can otherwise stop early.
+function jumpToDay(value) {
+  const i = +value;
+  if (!Number.isInteger(i) || i < 0 || i >= dayCount) return;
+  $$(".selectedDay").forEach(el => el.classList.remove("selectedDay"));
+  const target = $('[data-day="' + i + '"]');
+  target.classList.add("selectedDay");
+  $(".grid").children[i].classList.add("selectedDay");
+  // Closing a modal restores focus to the opener; scroll only after this is done.
+  dialog.close();
+  scroll(i * step, true);
+  $("#status").textContent = "已定位到 " + days[i].toISOString().slice(0,10);
 }
 const turn = (dir) =>
   scroll(
@@ -689,7 +706,7 @@ const turn = (dir) =>
   );
 sc.addEventListener("scroll", sync, { passive: true });
 slider.oninput = () => {
-  sc.scrollLeft = (Math.max(0, dayCount * step - space) * slider.value) / 1000;
+  scroll((Math.max(0, dayCount * step - space) * slider.value) / 1000, true);
 };
 prev.onclick = () => turn(-1);
 next.onclick = () => turn(1);
@@ -721,11 +738,11 @@ $("#jump").onclick = () =>
   );
 $("#today").onclick = () => {
   $$(".selectedDay").forEach((el) => el.classList.remove("selectedDay"));
-  scroll(Math.max(0, indexToday - 1) * step);
+  scroll(Math.max(0, indexToday - 1) * step, true);
 };
 if (indexToday < 0 || indexToday >= dayCount) {
   $("#today span").textContent = "版本日";
-  $("#today").onclick = () => scroll((22 + originShift) * step);
+  $("#today").onclick = () => scroll((22 + originShift) * step, true);
 }
 $("#timeline").onclick = () => view(false);
 $("#tasks").onclick = () => view(true);
@@ -787,13 +804,8 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   let d = b.dataset;
   if (d.jump !== undefined) {
-    dialog.close();
-    scroll(+d.jump * step);
-    const target = $('[data-day="' + d.jump + '"]');
-    $$(".selectedDay").forEach((el) => el.classList.remove("selectedDay"));
-    target.classList.add("selectedDay");
-    $(".grid").children[+d.jump].classList.add("selectedDay");
-    $("#status").textContent = "已定位到 " + fmt(+d.jump);
+    jumpToDay(d.jump);
+    return;
   }
   if (d.open) detail(d.open, b);
   if (d.day !== undefined) forDay(+d.day);
@@ -853,5 +865,13 @@ $("#dates").addEventListener("focusin", (e) => {
     sync();
   }
 });
-new ResizeObserver(() => layout(saved)).observe(sc);
+let measuredWidth = 0;
+new ResizeObserver(() => {
+  if (checking || !sc.clientWidth) return;
+  // Row counts vary while scrolling; a height-only change is not a resize of
+  // the timeline viewport and must never reset or interrupt its scroll position.
+  if (sc.clientWidth === measuredWidth) return;
+  measuredWidth = sc.clientWidth;
+  layout(saved);
+}).observe(sc);
 render();
