@@ -576,7 +576,7 @@ h1 {
 }
 .tracks {
   display: grid;
-  width: calc(47 * var(--day));
+  width: calc(var(--days, 47) * var(--day));
   gap: 7px;
   padding: 10px 0;
 }
@@ -1504,4 +1504,19 @@ body:has(dialog[open]) {
 }
 #dialog .inner p {
   overflow-wrap: anywhere;
+}
+
+/* Archive extension: rows adapt to actual overlapping events in the visible window. */
+#lanes .lane[data-type="1"] .tracks,
+#lanes .lane[data-type="2"] .tracks { height: auto; grid-auto-rows: 70px; }
+#lanes .lane[data-type="1"] .tracks .row,
+#lanes .lane[data-type="2"] .tracks .row { height: auto; }
+.band.historical { background: linear-gradient(110deg, var(--c),#1c2534); }
+.band.historical .eventText { margin-right: 0; max-width: 100%; }
+.band.historical .eventText small { font-size: .8rem; }
+.historicalCard .listRow { padding-left: 12px; }
+.archiveBadge { flex: none; font-size: .8rem; color: #6a7180; margin: 6px 9px; }
+@media (max-width:740px) {
+  #lanes .lane[data-type="1"] .tracks,
+  #lanes .lane[data-type="2"] .tracks { grid-auto-rows: 63px; }
 }

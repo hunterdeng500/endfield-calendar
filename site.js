@@ -32,6 +32,17 @@ const sc = $("#scroller"),
   inside = $("#inside"),
   board = $("#board"),
   list = $("#checklist");
+// A full calendar uses civil dates in the game's UTC+8 server timezone.
+const DAY = 86400000, epoch = Date.UTC(2026, 0, 22);
+const dayCount = Math.round((Date.UTC(2027, 1, 1) - epoch) / DAY);
+const dateIndex = (value) => (Date.parse(value.length === 10 ? value + "T00:00:00Z" : value + "Z") - epoch) / DAY;
+const originShift = dateIndex("2026-12-16");
+const days = Array.from({ length: dayCount }, (_, i) => new Date(epoch + i * DAY));
+const indexToday = Math.floor((Date.now() + 8 * 36e5 - epoch) / DAY);
+const startIndex = Math.max(0, Math.min(dayCount - 1, indexToday - 1));
+const versionDays = new Set(historyVersions.map(v => Math.floor(dateIndex(v.start))));
+const currentEvents = events.slice();
+events.push(...historyEvents);
 const root = document.documentElement,
   db = Object.fromEntries(events.map((e) => [e.id, e]));
 const names = ["全部", "寻访", "申领", "福利", "活动", "场外"],
@@ -47,7 +58,7 @@ const palettes = {
   gold: ["#745124", "#ffe083"],
   cyan: ["#075974", "#77eff9"],
 };
-const tracks = [
+const latestTracks = [
   null,
   [
     [
@@ -220,7 +231,35 @@ const tracks = [
     ],
   ],
 ];
-const group = (e) =>
+// Keep original activity IDs, artwork and checkmarks. Historical entries are separate
+// data records, and may overlap the current checklist's grouped reminders.
+const tracks = latestTracks.map((rows, category) => rows && rows.map(row => row
+  .filter(b => b[0] !== "finish")
+  .map(b => {
+    const copy = b.slice();
+    if (copy[0] === "free") copy[1] = -0.5;
+    copy[1] += originShift;
+    copy[2] += originShift;
+    return copy;
+  })));
+const archiveColors = { 1: "red", 2: "night", 3: "gold", 4: "blue", 5: "cyan" };
+function historicalBand(e) {
+  const at = dateIndex(e.start);
+  const left = e.end ? at - 1 : Math.floor(at) - 1;
+  const right = e.end ? Math.min(dayCount, dateIndex(e.end)) - 1 : Math.floor(at);
+  return [e.id, left, Math.max(left + 0.18, right), e.title, e.date.replace(/2026-/g, "").replace(/2027-/g, ""), archiveColors[e.category], e.version, undefined, e.end ? undefined : 1];
+}
+for (const e of historyEvents.slice().sort((a, b) => dateIndex(a.start) - dateIndex(b.start))) {
+  const band = historicalBand(e);
+  const rows = tracks[e.category];
+  let row = rows.find(row => row.every(other => band[2] <= other[1] || band[1] >= other[2]));
+  if (!row) { row = []; rows.push(row); }
+  row.push(band);
+}
+for (const rows of tracks.slice(1)) {
+  for (const row of rows) row.sort((a, b) => a[1] - b[1]);
+}
+const group = (e) => e.category ?? (
   e.g === 0
     ? ["finish", "san"].includes(e.id)
       ? 4
@@ -229,32 +268,32 @@ const group = (e) =>
       ? e.id === "carry"
         ? 2
         : 1
-      : e.g + 1;
-const matches = (e, g) => !g || group(e) === g || (g === 2 && e.g === 1);
-const epoch = Date.UTC(2026, 11, 16),
-  days = Array.from({ length: 47 }, (_, i) => new Date(epoch + i * 86400000));
-const indexToday = Math.floor((Date.now() + 8 * 36e5 - epoch) / 86400000);
+      : e.g + 1);
+const matches = (e, g) => !g || group(e) === g || (!e.archive && g === 2 && e.g === 1);
+root.style.setProperty("--days", String(dayCount));
 let active = 0,
   checking = false,
   space = 1,
   step = 76,
-  saved = 0,
+  saved = startIndex,
   completed = new Set(),
   storageOk = true;
 const storeKey = "talos2-202701-checks";
 try {
   completed = new Set(
-    JSON.parse(localStorage.getItem(storeKey) || "[]").filter((id) => db[id]),
+    JSON.parse(localStorage.getItem(storeKey) || "[]").filter((id) => db[id] && !db[id].archive),
   );
 } catch {
   storageOk = false;
 }
-const fmt = (i) =>
-  (i < 16 ? "12." : "01.") + String(days[i].getUTCDate()).padStart(2, "0");
+const fmt = (i) => {
+  const d = days[i];
+  return String(d.getUTCMonth() + 1).padStart(2, "0") + "." + String(d.getUTCDate()).padStart(2, "0");
+};
 const classDay = (i) =>
   (i === indexToday ? " current" : "") +
   ([0, 6].includes(days[i].getUTCDay()) ? " weekend" : "") +
-  ([22, 37, 43].includes(i) ? " important" : "");
+  (versionDays.has(i) || [22, 37, 43].map(n => n + originShift).includes(i) ? " important" : "");
 $("#dates").innerHTML = days
   .map(
     (d, i) =>
@@ -265,7 +304,7 @@ $("#dates").innerHTML = days
       '" aria-label="查看 ' +
       fmt(i) +
       ' 的活动"><b>' +
-      ([0, 16].includes(i) ? fmt(i) : fmt(i).slice(-2)) +
+      (i === 0 || d.getUTCDate() === 1 ? fmt(i) : fmt(i).slice(-2)) +
       "</b><small>" +
       (i === indexToday ? "今天" : "周" + "日一二三四五六"[d.getUTCDay()]) +
       "</small></button>",
@@ -301,6 +340,7 @@ function band([id, start, end, title, sub, color, tag, art = id, mode]) {
   return (
     '<div class="band ' +
     (mode ? "pin " : "") +
+    (db[id].archive ? "historical " : "") +
     (mode === 2 ? "flipped" : "") +
     '" data-id="' +
     id +
@@ -317,21 +357,20 @@ function band([id, start, end, title, sub, color, tag, art = id, mode]) {
     (tag ? "<em>" + tag + "</em>" : "") +
     "</b><small>" +
     sub +
-    '</small></div><img class="art" alt="" loading="' +
-    (start < 16 && ["war", "rossi", "sword", "wolf"].includes(art)
-      ? "eager"
-      : "lazy") +
-    '" decoding="async" draggable="false" ' +
-    lazy(art) +
-    '><button data-open="' +
+    '</small></div>' +
+    (db[id].archive ? "" : '<img class="art" alt="" loading="' +
+    (start < originShift + 16 && ["war", "rossi", "sword", "wolf"].includes(art)
+      ? "eager" : "lazy") +
+    '" decoding="async" draggable="false" ' + lazy(art) + '>') +
+    '<button data-open="' +
     id +
     '" aria-label="' +
     title +
     "，" +
     sub +
-    '，查看详情"></button><span class="finishMark">' +
-    icon("ok") +
-    "</span></div>"
+    '，查看详情"></button>' +
+    (db[id].archive ? "" : '<span class="finishMark">' + icon("ok") + '</span>') +
+    "</div>"
   );
 }
 $("#lanes").innerHTML =
@@ -351,12 +390,10 @@ $("#lanes").innerHTML =
         '</div><div class="tracks">' +
         rows
           .map(
-            (row) =>
+            (row, ri) =>
               '<div class="row' +
-              (row[0][1] > 34 ? " extra" : "") +
-              '" data-from="' +
-              (row[0][1] + 1) +
-              '">' +
+              (ri > 1 ? " extra" : "") +
+              '" data-track="' + ri + '">' +
               row.map(band).join("") +
               "</div>",
           )
@@ -364,14 +401,21 @@ $("#lanes").innerHTML =
         "</div></section>",
     )
     .join("");
-const extra = $$(".extra");
+const laneRows = $$(".lane").map((lane, i) => ({
+  rows: Array.from(lane.querySelectorAll(".row")),
+  data: tracks[i + 1]
+}));
 function renderCards(arr) {
   return arr.length
     ? '<div class="cards">' +
         arr
           .map(
-            (e) =>
-              '<div class="itemline" data-id="' +
+            (e) => e.archive
+              ? '<div class="itemline historicalCard" data-id="' + e.id +
+                '"><button class="listRow" data-open="' + e.id +
+                '"><span><b>' + e.title + '</b><small>' + e.version + ' · ' + e.date +
+                '</small></span></button><span class="archiveBadge">档案</span></div>'
+              : '<div class="itemline" data-id="' +
               e.id +
               '"><button class="listRow" data-open="' +
               e.id +
@@ -393,7 +437,7 @@ function renderCards(arr) {
 }
 function updateChecks() {
   watch();
-  $("#count").textContent = completed.size + "/" + events.length;
+  $("#count").textContent = currentEvents.filter(e => completed.has(e.id)).length + "/" + currentEvents.length;
   $$("[data-id]").forEach((el) =>
     el.classList.toggle("done", completed.has(el.dataset.id)),
   );
@@ -421,7 +465,7 @@ function toggle(id) {
     (completed.has(id) ? "已核对" : "已撤销") + db[id].title;
 }
 function drawList() {
-  let arr = events.filter(
+  let arr = currentEvents.filter(
     (e) =>
       matches(e, active) && (!$("#pending").checked || !completed.has(e.id)),
   );
@@ -475,7 +519,7 @@ function show(content) {
 }
 function detail(id, origin) {
   const art = origin?.closest(".band")?.querySelector(".art");
-  const isWeapon = origin?.closest('[data-type="2"]');
+  const isWeapon = origin?.closest('[data-type="2"]') && !db[id]?.archive;
 
   const e = db[id];
   if (!e) return;
@@ -491,6 +535,7 @@ function detail(id, origin) {
       " · 与干员合并核对</p>"
     : "";
   let text =
+    (e.archive ? '<p class="archiveBadge">' + e.version + ' · 历史资料，不计入当前待办</p>' : '') +
     '<div class="meta">' +
     icon("calendar") +
     when +
@@ -515,10 +560,9 @@ function detail(id, origin) {
           "</a>",
       )
       .join("") +
-    '</div><button class="do" data-toggle="' +
-    id +
-    '"></button>';
+    '</div>' + (e.archive ? '' : '<button class="do" data-toggle="' + id + '"></button>');
   show(text);
+  if (e.archive) { $("#close").focus({ preventScroll: true }); return; }
   const pic = new Image();
   pic.className = "detailPic";
   pic.alt = "";
@@ -530,7 +574,7 @@ function forDay(i) {
   const ids = new Set();
   tracks.slice(1).forEach((rows, k) => {
     if (active && active !== k + 1) return;
-    for (const [id, start, end, , , , , mode] of rows.flat()) {
+    for (const [id, start, end, , , , , , mode] of rows.flat()) {
       if (
         mode
           ? mode === 2
@@ -559,7 +603,7 @@ function search() {
     let q = input.value.trim().toLowerCase();
     $("#results").innerHTML = renderCards(
       events.filter((e) =>
-        [e.title, e.a, e.b, e.date].join(" ").toLowerCase().includes(q),
+        [e.title, e.a, e.b, e.date, e.version || ""].join(" ").toLowerCase().includes(q),
       ),
     );
     updateChecks();
@@ -577,13 +621,13 @@ function layout(index) {
   if (checking || !sc.clientWidth) return;
   space = sc.clientWidth - $(".corner").offsetWidth;
   const mobile = window.innerWidth < 741;
-  let ideal = (mobile ? [58, 49, 84] : [77, 54, 106])[+$("#zoom").value];
+  let ideal = (mobile ? [58, 49, 84] : [77, 54, 106])[+$("#zoom").value || 0];
   step = Math.max(ideal, Math.ceil(space / 33));
   root.style.setProperty("--day", step + "px");
   root.style.setProperty("--space", space + "px");
   root.style.setProperty(
     "--thumb",
-    Math.min(100, (100 * space) / (47 * step)) + "%",
+    Math.min(100, (100 * space) / (dayCount * step)) + "%",
   );
   sc.scrollLeft = index * step;
   sync();
@@ -595,22 +639,26 @@ const clip = $(".clip"),
 function sync() {
   if (checking) return;
   let x = sc.scrollLeft,
-    max = 47 * step - space;
+    max = Math.max(0, dayCount * step - space);
   saved = x / step;
   clip.scrollLeft = x;
   slider.value = max > 0 ? (1000 * x) / max : 0;
-  let left = Math.max(0, Math.floor(saved + 0.001)),
-    right = Math.min(46, Math.ceil((x + space) / step) - 1);
-  let m = left < 16 ? "12 月" : "1 月";
+  let left = Math.max(0, Math.min(dayCount - 1, Math.floor(saved + 0.001))),
+    right = Math.max(left, Math.min(dayCount - 1, Math.ceil((x + space) / step) - 1));
+  let m = (days[left].getUTCMonth() + 1) + " 月";
+  month.title = days[left].getUTCFullYear() + "年" + m;
   if (month.textContent !== m) month.textContent = m;
   let label = fmt(left) + " 至 " + fmt(right);
   if (slider.getAttribute("aria-valuetext") !== label)
     slider.setAttribute("aria-valuetext", label);
   if (prev.disabled !== x < 1) prev.disabled = x < 1;
   if (next.disabled !== x >= max - 1) next.disabled = x >= max - 1;
-  for (let row of extra) {
-    let hide = Number(row.dataset.from) * step >= x + space;
-    if (row.hidden !== hide) row.hidden = hide;
+  // Do not reserve space for archival rows whose events are outside the viewport.
+  // Each category keeps at least one row so the category rail never disappears.
+  for (const lane of laneRows) {
+    const shown = lane.data.map(row => row.some(b => b[1] + 1 < right + 2 && b[2] + 1 > left - 1));
+    if (!shown.some(Boolean)) shown[0] = true;
+    lane.rows.forEach((row, i) => { if (row.hidden === shown[i]) row.hidden = !shown[i]; });
   }
 }
 function scroll(x) {
@@ -627,7 +675,7 @@ const turn = (dir) =>
   );
 sc.addEventListener("scroll", sync, { passive: true });
 slider.oninput = () => {
-  sc.scrollLeft = ((47 * step - space) * slider.value) / 1000;
+  sc.scrollLeft = (Math.max(0, dayCount * step - space) * slider.value) / 1000;
 };
 prev.onclick = () => turn(-1);
 next.onclick = () => turn(1);
@@ -636,9 +684,9 @@ $("#jump").onclick = () =>
   show(
     '<h2 id="title">跳转到日期</h2><div class="shortcuts">' +
       [
-        [22, "01.07 版本更新"],
-        [37, "01.22 一周年"],
-        [43, "01.28 南契"],
+        ...historyVersions.map(v => [Math.floor(dateIndex(v.start)), v.label]),
+        [37 + originShift, "01.22 一周年"],
+        [43 + originShift, "01.28 南契"],
       ]
         .map(([i, s]) => '<button data-jump="' + i + '">' + s + "</button>")
         .join("") +
@@ -651,7 +699,7 @@ $("#jump").onclick = () =>
             '" data-jump="' +
             i +
             '">' +
-            fmt(i) +
+            (d.getUTCFullYear() === 2027 ? "27." : "26.") + fmt(i) +
             "</button>",
         )
         .join("") +
@@ -661,9 +709,9 @@ $("#today").onclick = () => {
   $$(".selectedDay").forEach((el) => el.classList.remove("selectedDay"));
   scroll(Math.max(0, indexToday - 1) * step);
 };
-if (indexToday < 0 || indexToday > 46) {
+if (indexToday < 0 || indexToday >= dayCount) {
   $("#today span").textContent = "版本日";
-  $("#today").onclick = () => scroll(22 * step);
+  $("#today").onclick = () => scroll((22 + originShift) * step);
 }
 $("#timeline").onclick = () => view(false);
 $("#tasks").onclick = () => view(true);
@@ -671,7 +719,7 @@ $("#pending").onchange = drawList;
 $("#find").onclick = search;
 $("#help").onclick = () =>
   show(
-    '<h2 id="title">使用日历</h2><p>拖动时间轴、滑动触控板或使用上方滑轨翻阅。点击日期查看当天项目，点色条查奖励和官方链接。部分活动跨出图示月份，准确时间见详情。</p><p>把焦点放到时间轴后，用左右方向键移动一天，Page Up 和 Page Down 翻页，Home 和 End 到达两端。按 / 搜索，Esc 关闭弹窗。</p><p>清单只保存在当前浏览器。导出的 ICS 文件包含 20 项全天日程，具体时刻写在标题或说明里。国服时间为 UTC+8，资料整理于 2026 年 12 月 30 日。</p>',
+    '<h2 id="title">使用日历</h2><p>拖动时间轴、滑动触控板或使用上方滑轨翻阅。点击日期查看当天项目，点色条查奖励和官方链接。历史活动自2026年1月22日公测起收录；点月份可按版本跳转。仅记录开启节点及跨期推算均在详情注明，历史档案不计当前清单。</p><p>把焦点放到时间轴后，用左右方向键移动一天，Page Up 和 Page Down 翻页，Home 和 End 到达两端。按 / 搜索，Esc 关闭弹窗。</p><p>清单只保存在当前浏览器。导出的 ICS 文件仍仅包含近期 20 项全天日程，具体时刻写在标题或说明里。国服时间为 UTC+8，资料整理于 2026 年 12 月 30 日。</p>',
   );
 $("#back").onclick = () => window.scrollTo(0, 0);
 $("#close").onclick = () => dialog.close();
@@ -750,7 +798,7 @@ document.addEventListener("click", (e) => {
 window.addEventListener("storage", (e) => {
   if (e.key !== storeKey) return;
   try {
-    completed = new Set(JSON.parse(e.newValue || "[]").filter((id) => db[id]));
+    completed = new Set(JSON.parse(e.newValue || "[]").filter((id) => db[id] && !db[id].archive));
     if (checking) drawList();
     updateChecks();
   } catch {}
@@ -773,7 +821,7 @@ document.addEventListener("keydown", (e) => {
     PageUp: x - space + step,
     PageDown: x + space - step,
     Home: 0,
-    End: 47 * step,
+    End: dayCount * step,
   }[e.key];
   if (pos !== undefined) {
     e.preventDefault();
