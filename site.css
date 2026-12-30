@@ -1612,3 +1612,27 @@ body:has(dialog[open]) {
 /* The gold divider follows the version's calendar date through every lane. */
 .date.versionBoundary { border-left: 2px solid #d6b715; }
 .grid .versionBoundary { border-left: 2px solid #d6b715; }
+
+/* Keep the current version date separate from the historical calendar span. */
+.calendar-range {
+  margin-top: 8px;
+  gap: 5px;
+  font-size: .86rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.calendar-range .range-dates {
+  white-space: nowrap;
+}
+@media (max-width: 740px) {
+  .heroText { width: 100%; }
+  .calendar-range {
+    margin-top: 4px;
+    padding: 3px 6px;
+    margin-left: -6px;
+    width: fit-content;
+    border-radius: 3px;
+    font-size: .75rem;
+    background: #121823b3;
+  }
+}
