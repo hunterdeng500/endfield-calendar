@@ -122,14 +122,14 @@ const latestTracks = [
   [
     [
       [
-        "book", 13, 21.16,
+        "book", 12, 21 + 4/24,
         "新版本导览",
         "预约及浏览 · 2,000 嵌晶玉",
         "blue",
         "预约奖励",
       ],
       [
-        "login", 21.16, 36,
+        "login", 21, 36,
         "周年庆典月卡",
         "01.07 更新后 · 最高 6,000 嵌晶玉",
         "gold",
@@ -182,9 +182,9 @@ const latestTracks = [
       ],
     ],
     [
-      ["san", 14, 21.16, "理智补给", "12.31 04:00 — 01.07 04:00", "green"],
+      ["san", 14 + 4/24, 21 + 4/24, "理智补给", "12.31 04:00 — 01.07 04:00", "green"],
       [
-        "story", 21.16, 25,
+        "story", 21, 25,
         "直到世界尽头",
         "01.07 更新后",
         "wine",
@@ -242,7 +242,34 @@ const tracks = latestTracks.map((rows, category) => rows && rows.map(row => row
     copy[2] += originShift;
     return copy;
   })));
+// Exact early-morning deadlines stay on their own row instead of overlapping
+// version-relative activities whose start time is not yet confirmed.
+for (const [category, id] of [[3, "book"], [4, "san"]]) {
+  const row = tracks[category].find(row => row.some(b => b[0] === id));
+  const [entry] = row.splice(row.findIndex(b => b[0] === id), 1);
+  tracks[category].push([entry]);
+}
+tracks[3].push([["pale-sign", originShift + 14.5, originShift + 21.25,
+  "苍白异动签到", "12.31 12:00 — 维护前 · 500 玉 + 2 基础寻访凭证", "gold"]]);
 tracks[4].push([["season-alert", originShift - 0.5, originShift + 21.25, "战争回响 · 警觉赛季", "12.16 12:00 — 维护前 · 300 嵌晶玉", "blue"]]);
+// Version lines represent a civil date, not a promised maintenance hour.
+// Keep actual event intervals for day lookup; only snap version-relative paint
+// boundaries to that date. Explicit 04:00/12:00 deadlines retain their offsets.
+function visualBand(raw) {
+  const b = raw.slice(), e = db[b[0]];
+  const startDay = Math.floor(b[1] + 1 + 1e-7);
+  const endDay = Math.floor(b[2] + 1 + 1e-7);
+  if (e.archive) {
+    const [from, to = ""] = e.date.split(" — ");
+    if (versionDays.has(startDay) && /更新后|维护后/.test(from)) b[1] = startDay - 1;
+    if (versionDays.has(endDay) && /维护前/.test(to)) b[2] = endDay - 1;
+  } else {
+    if (versionDays.has(startDay) && ["war","login","three","map","story"].includes(b[0])) b[1] = startDay - 1;
+    if (versionDays.has(endDay) && ["rossi","free","season-alert","pale-sign"].includes(b[0])) b[2] = endDay - 1;
+  }
+  return b[2] > b[1] ? b : raw;
+}
+const disjoint = (a,b) => a[2] <= b[1] || a[1] >= b[2];
 const archiveColors = { 1: "red", 2: "night", 3: "gold", 4: "blue", 5: "cyan" };
 function historicalBand(e) {
   const at = dateIndex(e.start);
@@ -253,7 +280,7 @@ function historicalBand(e) {
 for (const e of historyEvents.slice().sort((a, b) => dateIndex(a.start) - dateIndex(b.start))) {
   const band = historicalBand(e);
   const rows = tracks[e.category];
-  let row = rows.find(row => row.every(other => band[2] <= other[1] || band[1] >= other[2]));
+  let row = rows.find(row => row.every(other => disjoint(band, other) && disjoint(visualBand(band), visualBand(other))));
   if (!row) { row = []; rows.push(row); }
   row.push(band);
 }
@@ -293,6 +320,7 @@ const fmt = (i) => {
 };
 const classDay = (i) =>
   (i === indexToday ? " current" : "") +
+  (versionDays.has(i) ? " versionBoundary" : "") +
   ([0, 6].includes(days[i].getUTCDay()) ? " weekend" : "") +
   (versionDays.has(i) || [22, 37, 43].map(n => n + originShift).includes(i) ? " important" : "");
 // Also support the previously deployed HTML during a CDN cache transition.
@@ -350,7 +378,8 @@ function watch() {
   if (artwork)
     $$("img[data-src]:not([src])").forEach((img) => artwork.observe(img));
 }
-function band([id, start, end, title, sub, color, tag, art = id, mode]) {
+function band(raw) {
+  const [id, start, end, title, sub, color, tag, art = id, mode] = visualBand(raw);
   let [c, a] = palettes[color];
   return (
     '<div class="band ' +
@@ -521,7 +550,7 @@ function render() {
     ? "<h2>补充信息与待定活动</h2>" + renderCards(more)
     : "";
   $("#notes").innerHTML =
-    '<span>活动时段</span><span>仅标开启日或阶段</span><button data-open="book">预约截止时间说明</button>';
+    '<span>活动时段</span><span>仅标开启日或阶段</span><span>版本线按日期，具体维护时刻以公告为准</span><button data-open="book">预约截止时间说明</button>';
   updateChecks();
   layout(saved);
 }
@@ -759,7 +788,7 @@ $("#pending").onchange = drawList;
 $("#find").onclick = search;
 $("#help").onclick = () =>
   show(
-    '<h2 id="title">使用日历</h2><p>拖动日期栏、版本栏或下方活动时间轴，也可滑动触控板或使用上方滑轨翻阅。点击日期查看当天项目，点色条查奖励和官方链接。历史活动自2026年1月22日公测起收录；点月份可按版本跳转。仅记录开启节点及跨期推算均在详情注明，历史档案不计当前清单。</p><p>把焦点放到时间轴后，用左右方向键移动一天，Page Up 和 Page Down 翻页，Home 和 End 到达两端。按 / 搜索，Esc 关闭弹窗。</p><p>清单只保存在当前浏览器。点击右上角“下载月图”可保存从今天起未来 30 天的 PNG 时间轴（末尾不足 30 天时回填较早日期，不受当前筛选影响）。国服时间为 UTC+8，资料整理于 2026 年 12 月 30 日。</p>',
+    '<h2 id="title">使用日历</h2><p>拖动日期栏、版本栏或下方活动时间轴，也可滑动触控板或使用上方滑轨翻阅。点击日期查看当天项目，点色条查奖励和官方链接。历史活动自2026年1月22日公测起收录；点月份可按版本跳转。仅记录开启节点及跨期推算均在详情注明，历史档案不计当前清单。版本标线按换版日期显示，维护前和更新后的活动条对齐该日期；明确至几点结束的活动仍按实际时间显示。</p><p>把焦点放到时间轴后，用左右方向键移动一天，Page Up 和 Page Down 翻页，Home 和 End 到达两端。按 / 搜索，Esc 关闭弹窗。</p><p>清单只保存在当前浏览器。点击右上角“下载月图”可保存从今天起未来 30 天的 PNG 时间轴（末尾不足 30 天时回填较早日期，不受当前筛选影响）。国服时间为 UTC+8，资料整理于 2026 年 12 月 30 日。</p>',
   );
 $("#back").onclick = () => window.scrollTo(0, 0);
 $("#close").onclick = () => dialog.close();

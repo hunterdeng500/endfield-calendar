@@ -1608,3 +1608,7 @@ body:has(dialog[open]) {
   .positioner { height: 30px; }
   .positioner > span { font-size: .8125rem; }
 }
+
+/* The gold divider follows the version's calendar date through every lane. */
+.date.versionBoundary { border-left: 2px solid #d6b715; }
+.grid .versionBoundary { border-left: 2px solid #d6b715; }

@@ -36,8 +36,8 @@
     const sections = tracks.slice(1).map((rows, idx) => ({
       name: names[idx + 1],
       rows: rows.map(row => row.filter(b => b[1] + 1 < end && b[2] + 1 > first && (b[8] !== 2 || (b[2] >= first && b[2] < end)))
-        .map(b => {
-          const [id, left, right, title, sub, color, tag] = b;
+        .map(raw => {
+          const [id, left, right, title, sub, color, tag] = visualBand(raw);
           const l = Math.max(first,left + 1), r = Math.min(end,right + 1);
           const w = Math.max(8,(r-l)*px - 5);
           const fontSize = w < 100 ? 13 : w < 180 ? 15 : 18;
@@ -79,7 +79,7 @@
       const bg=i===indexToday?"#ffe222":weekend?"#e9edf2":"#fff";
       fill(c,bg,x,header+versionH,px,dateH);
       fill(c,weekend?"#edf0f4":"#fff",x,gridTop,px,contentH);
-      fill(c,"#dce0e5",x,header+versionH,1,dateH+contentH);
+      fill(c,versionDays.has(i)?"#d6b715":"#dce0e5",x,header+versionH,versionDays.has(i)?2:1,dateH+contentH);
       drawText(c,fmt(i),x+12,header+versionH+4,17,"#21252a",700);
       drawText(c,i===indexToday?"今天":"周"+"日一二三四五六"[d.getUTCDay()],x+12,header+versionH+25,13,"#545b66");
     }
@@ -115,7 +115,7 @@
       });
       y+=infoH;
     }
-    drawText(c,"说明：仅供排期参考，仅标开启节点的项目不代表活动持续到色条末端；奖励及参与条件以官方公告为准。",pad,y+12,14,"#5b6573");
+    drawText(c,"说明：版本线按日期显示，明确的结束时刻以活动说明为准；仅标开启节点的项目不代表活动持续到色条末端。",pad,y+12,14,"#5b6573");
     return {canvas, filename:"终末地活动时间轴_"+iso(first)+"_"+iso(end-1)+".png"};
   }
   btn.addEventListener("click",async()=>{
