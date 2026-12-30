@@ -116,6 +116,11 @@
       y+=infoH;
     }
     drawText(c,"说明：版本线按日期显示，明确的结束时刻以活动说明为准；仅标开启节点的项目不代表活动持续到色条末端。",pad,y+12,14,"#5b6573");
+    // Add a signature to the exported image, without covering the calendar.
+    c.save();
+    c.textAlign = "right";
+    drawText(c,"@hunter",width-pad,y+8,32,"#475569",700);
+    c.restore();
     return {canvas, filename:"终末地活动时间轴_"+iso(first)+"_"+iso(end-1)+".png"};
   }
   btn.addEventListener("click",async()=>{
