@@ -1520,3 +1520,55 @@ body:has(dialog[open]) {
   #lanes .lane[data-type="1"] .tracks,
   #lanes .lane[data-type="2"] .tracks { grid-auto-rows: 63px; }
 }
+
+/* The archive's one-day entries have no artwork. Keep titles readable at every zoom. */
+.band.historical.pin { mask-image: none; }
+.band.historical.pin:before {
+  inset: 0 auto 0 0; width: 3px; height: auto;
+  transform: none; box-shadow: none;
+}
+.band.historical .eventText b {
+  white-space: normal; overflow-wrap: anywhere; text-overflow: clip;
+  line-height: 1.25;
+}
+@container (max-width: 180px) {
+  .band.historical .eventText {
+    box-sizing: border-box; width: 100%; max-width: 100%;
+    margin: 0; padding: 3px 5px 3px 8px; gap: 0;
+  }
+  .band.historical .eventText b {
+    font-size: clamp(12px, 10cqi, 16px);
+    line-height: 1.2;
+  }
+}
+@container (max-width: 90px) {
+  .band.historical .eventText { padding: 3px 2px 3px 5px; }
+  .band.historical .eventText b {
+    font-size: clamp(10px, 20cqi, 13px); line-height: 1.16;
+  }
+}
+
+/* Version periods share the date grid and scroll with it. */
+#versions {
+  display: flex; width: max-content;
+  border-bottom: 1px solid #dbe0e7;
+}
+.versionSegment {
+  box-sizing: border-box; flex: none;
+  width: calc(var(--duration) * var(--day));
+  display: flex; align-items: center;
+  min-height: 29px; padding: 3px 0;
+  background: #283344; color: white;
+  border-left: 2px solid var(--gold);
+}
+.versionSegment:nth-child(even) { background: #394a61; }
+.versionSegment span {
+  position: sticky; left: 5px;
+  margin: 0 8px; max-width: calc(var(--space) - 13px);
+  font-weight: 700; font-size: 12px; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.versionSegment:last-child { background: #6d5520; }
+@media (max-width: 740px) {
+  .versionSegment span { font-size: 11px; margin-inline: 5px; }
+}

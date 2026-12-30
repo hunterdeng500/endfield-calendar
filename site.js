@@ -294,6 +294,20 @@ const classDay = (i) =>
   (i === indexToday ? " current" : "") +
   ([0, 6].includes(days[i].getUTCDay()) ? " weekend" : "") +
   (versionDays.has(i) || [22, 37, 43].map(n => n + originShift).includes(i) ? " important" : "");
+// Also support the previously deployed HTML during a CDN cache transition.
+if (!$("#versions")) {
+  const strip = document.createElement("div");
+  strip.id = "versions";
+  strip.setAttribute("aria-label", "版本区间");
+  $("#dates").before(strip);
+}
+$("#versions").innerHTML = historyVersions.map((v, i) => {
+  const first = Math.floor(dateIndex(v.start));
+  const next = historyVersions[i + 1];
+  const duration = (next ? Math.floor(dateIndex(next.start)) : dayCount) - first;
+  return '<div class="versionSegment" style="--duration:' + duration +
+    '" title="V' + v.label + '"><span>V' + v.label + '</span></div>';
+}).join("");
 $("#dates").innerHTML = days
   .map(
     (d, i) =>
@@ -737,7 +751,7 @@ dialog.addEventListener("click", (e) => {
 });
 let drag = null,
   suppress = false;
-for (const area of [sc, $("#dates")])
+for (const area of [sc, $("#dates"), $("#versions")])
   area.addEventListener("pointerdown", (e) => {
     if (
       e.pointerType !== "mouse" ||
