@@ -1521,7 +1521,7 @@ body:has(dialog[open]) {
   #lanes .lane[data-type="2"] .tracks { grid-auto-rows: 63px; }
 }
 
-/* The archive's one-day entries have no artwork. Keep titles readable at every zoom. */
+/* Keep archive titles readable at every zoom, including short entries. */
 .band.historical.pin { mask-image: none; }
 .band.historical.pin:before {
   inset: 0 auto 0 0; width: 3px; height: auto;
@@ -1636,3 +1636,26 @@ body:has(dialog[open]) {
     background: #121823b3;
   }
 }
+
+/* Historical art uses the same right-aligned treatment as live banners.
+   Narrow activity strips retain title readability over a subdued image. */
+.band.historical.hasArchiveArt .eventText {
+  text-shadow: 0 1px 4px #10131d, 0 1px 10px #090b14;
+}
+.band.historical.hasArchiveArt .art { opacity: .9; }
+.band.historical.versionArt .art { opacity: .52; }
+@container (max-width: 310px) {
+  .band.historical.hasArchiveArt .art { opacity: .46; }
+}
+@container (max-width: 180px) {
+  .band.historical.hasArchiveArt .art {
+    display: block; position: absolute; right: 0; top: 0;
+    width: 100%; height: 100%; margin: 0; opacity: .20;
+    mask-image: linear-gradient(90deg, transparent, #000 70%);
+  }
+}
+.archiveArtCaption {
+  background: #f0f2f5; padding: 7px 14px;
+  font-size: .8rem; text-align: right; color: #4b5563;
+}
+.archiveArtCaption a { color: inherit; text-decoration: underline; }

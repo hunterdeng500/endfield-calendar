@@ -275,7 +275,7 @@ function historicalBand(e) {
   const at = dateIndex(e.start);
   const left = e.end ? at - 1 : Math.floor(at) - 1;
   const right = e.end ? Math.min(dayCount, dateIndex(e.end)) - 1 : Math.floor(at);
-  return [e.id, left, Math.max(left + 0.18, right), e.title, e.date.replace(/2026-/g, "").replace(/2027-/g, ""), archiveColors[e.category], e.version, undefined, e.end ? undefined : 1];
+  return [e.id, left, Math.max(left + 0.18, right), e.title, e.date.replace(/2026-/g, "").replace(/2027-/g, ""), archiveColors[e.category], e.version, historyArt[e.id]?.file, e.end ? undefined : 1];
 }
 for (const e of historyEvents.slice().sort((a, b) => dateIndex(a.start) - dateIndex(b.start))) {
   const band = historicalBand(e);
@@ -379,12 +379,16 @@ function watch() {
     $$("img[data-src]:not([src])").forEach((img) => artwork.observe(img));
 }
 function band(raw) {
-  const [id, start, end, title, sub, color, tag, art = id, mode] = visualBand(raw);
+  const [id, start, end, title, sub, color, tag, defaultArt = id, mode] = visualBand(raw);
+  const info = historyArt[id], art = info?.file || defaultArt;
+  const hasArt = info || (!db[id].archive && !db[id].noArt);
   let [c, a] = palettes[color];
   return (
     '<div class="band ' +
     (mode ? "pin " : "") +
     (db[id].archive ? "historical " : "") +
+    (info ? "hasArchiveArt " : "") +
+    (info?.kind === "版本示意配图" ? "versionArt " : "") +
     (mode === 2 ? "flipped" : "") +
     '" data-id="' +
     id +
@@ -402,10 +406,10 @@ function band(raw) {
     "</b><small>" +
     sub +
     '</small></div>' +
-    (db[id].archive || db[id].noArt ? "" : '<img class="art" alt="" loading="' +
+    (hasArt ? '<img class="art" alt="" loading="' +
     (start < originShift + 16 && ["war", "rossi", "sword", "wolf"].includes(art)
       ? "eager" : "lazy") +
-    '" decoding="async" draggable="false" ' + lazy(art) + '>') +
+    '" decoding="async" draggable="false" ' + lazy(art) + '>' : "") +
     '<button data-open="' +
     id +
     '" aria-label="' +
@@ -457,13 +461,13 @@ function renderCards(arr) {
             (e) => e.archive
               ? '<div class="itemline historicalCard" data-id="' + e.id +
                 '"><button class="listRow" data-open="' + e.id +
-                '"><span><b>' + e.title + '</b><small>' + e.version + ' · ' + e.date +
+                '">' + (historyArt[e.id] ? '<img loading="lazy" alt="" ' + lazy(historyArt[e.id].file) + '>' : '') + '<span><b>' + e.title + '</b><small>' + e.version + ' · ' + e.date +
                 '</small></span></button><span class="archiveBadge">档案</span></div>'
               : '<div class="itemline" data-id="' +
               e.id +
               '"><button class="listRow" data-open="' +
               e.id +
-              '">' + (e.noArt ? '' : '<img loading="lazy" alt="" ' + lazy(e.id) + '>') +
+              '">' + (historyArt[e.id] ? '<img loading="lazy" alt="" ' + lazy(historyArt[e.id].file) + '>' : e.noArt ? '' : '<img loading="lazy" alt="" ' + lazy(e.id) + '>') +
               "<span><b>" +
               e.title +
               "</b><small>" +
@@ -605,12 +609,23 @@ function detail(id, origin) {
       .join("") +
     '</div>' + (e.archive ? '' : '<button class="do" data-toggle="' + id + '"></button>');
   show(text);
-  if (e.archive || e.noArt) { $("#close").focus({ preventScroll: true }); return; }
+  const info = historyArt[id];
+  if (!info && (e.archive || e.noArt)) { $("#close").focus({ preventScroll: true }); return; }
   const pic = new Image();
   pic.className = "detailPic";
   pic.alt = "";
-  pic.src = art?.dataset.src || art?.src || "art/" + id + ".webp";
-  inside.prepend(pic);
+  pic.src = info ? "art/" + info.file + ".webp" : art?.dataset.src || art?.src || "art/" + id + ".webp";
+  if (info) {
+    const caption = document.createElement("div");
+    caption.className = "archiveArtCaption";
+    const link = document.createElement("a");
+    link.href = info.source;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = info.kind + " · 图片来源";
+    caption.append(link);
+    inside.prepend(pic, caption);
+  } else inside.prepend(pic);
   $("#close").focus({ preventScroll: true });
 }
 function forDay(i) {
