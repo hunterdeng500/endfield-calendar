@@ -1572,3 +1572,8 @@ body:has(dialog[open]) {
 @media (max-width: 740px) {
   .versionSegment span { font-size: 11px; margin-inline: 5px; }
 }
+
+/* Keep the new PNG button styled like the former download link. */
+.actions button.save { width: auto; min-width: 38px; white-space: nowrap; }
+.actions button.save:hover { background: var(--gold); filter: brightness(.94); }
+@media (max-width: 740px) { .actions button.save { min-width: 34px; } }

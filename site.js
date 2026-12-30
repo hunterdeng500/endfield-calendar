@@ -237,11 +237,12 @@ const tracks = latestTracks.map((rows, category) => rows && rows.map(row => row
   .filter(b => b[0] !== "finish")
   .map(b => {
     const copy = b.slice();
-    if (copy[0] === "free") copy[1] = -0.5;
+    if (copy[0] === "free") { copy[1] = -0.5; copy[2] = 21.25; }
     copy[1] += originShift;
     copy[2] += originShift;
     return copy;
   })));
+tracks[4].push([["season-alert", originShift - 0.5, originShift + 21.25, "战争回响 · 警觉赛季", "12.16 12:00 — 维护前 · 300 嵌晶玉", "blue"]]);
 const archiveColors = { 1: "red", 2: "night", 3: "gold", 4: "blue", 5: "cyan" };
 function historicalBand(e) {
   const at = dateIndex(e.start);
@@ -372,7 +373,7 @@ function band([id, start, end, title, sub, color, tag, art = id, mode]) {
     "</b><small>" +
     sub +
     '</small></div>' +
-    (db[id].archive ? "" : '<img class="art" alt="" loading="' +
+    (db[id].archive || db[id].noArt ? "" : '<img class="art" alt="" loading="' +
     (start < originShift + 16 && ["war", "rossi", "sword", "wolf"].includes(art)
       ? "eager" : "lazy") +
     '" decoding="async" draggable="false" ' + lazy(art) + '>') +
@@ -433,9 +434,8 @@ function renderCards(arr) {
               e.id +
               '"><button class="listRow" data-open="' +
               e.id +
-              '"><img loading="lazy" alt="" ' +
-              lazy(e.id) +
-              "><span><b>" +
+              '">' + (e.noArt ? '' : '<img loading="lazy" alt="" ' + lazy(e.id) + '>') +
+              "<span><b>" +
               e.title +
               "</b><small>" +
               e.date +
@@ -576,7 +576,7 @@ function detail(id, origin) {
       .join("") +
     '</div>' + (e.archive ? '' : '<button class="do" data-toggle="' + id + '"></button>');
   show(text);
-  if (e.archive) { $("#close").focus({ preventScroll: true }); return; }
+  if (e.archive || e.noArt) { $("#close").focus({ preventScroll: true }); return; }
   const pic = new Image();
   pic.className = "detailPic";
   pic.alt = "";
@@ -733,7 +733,7 @@ $("#pending").onchange = drawList;
 $("#find").onclick = search;
 $("#help").onclick = () =>
   show(
-    '<h2 id="title">使用日历</h2><p>拖动时间轴、滑动触控板或使用上方滑轨翻阅。点击日期查看当天项目，点色条查奖励和官方链接。历史活动自2026年1月22日公测起收录；点月份可按版本跳转。仅记录开启节点及跨期推算均在详情注明，历史档案不计当前清单。</p><p>把焦点放到时间轴后，用左右方向键移动一天，Page Up 和 Page Down 翻页，Home 和 End 到达两端。按 / 搜索，Esc 关闭弹窗。</p><p>清单只保存在当前浏览器。导出的 ICS 文件仍仅包含近期 20 项全天日程，具体时刻写在标题或说明里。国服时间为 UTC+8，资料整理于 2026 年 12 月 30 日。</p>',
+    '<h2 id="title">使用日历</h2><p>拖动时间轴、滑动触控板或使用上方滑轨翻阅。点击日期查看当天项目，点色条查奖励和官方链接。历史活动自2026年1月22日公测起收录；点月份可按版本跳转。仅记录开启节点及跨期推算均在详情注明，历史档案不计当前清单。</p><p>把焦点放到时间轴后，用左右方向键移动一天，Page Up 和 Page Down 翻页，Home 和 End 到达两端。按 / 搜索，Esc 关闭弹窗。</p><p>清单只保存在当前浏览器。点击右上角“下载月图”可保存从今天起未来 30 天的 PNG 时间轴（末尾不足 30 天时回填较早日期，不受当前筛选影响）。国服时间为 UTC+8，资料整理于 2026 年 12 月 30 日。</p>',
   );
 $("#back").onclick = () => window.scrollTo(0, 0);
 $("#close").onclick = () => dialog.close();

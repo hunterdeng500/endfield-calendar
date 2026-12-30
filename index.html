@@ -10,11 +10,12 @@
     />
     <title>苍白的终结者 · 终末地版本日历</title>
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="site.css?v=20261230-labels" />
+    <link rel="stylesheet" href="site.css?v=20261230-image" />
     <link rel="preload" href="art/cover.webp" as="image" />
-    <script defer src="data.js"></script>
-    <script defer src="history.js?v=20261230-archive"></script>
-    <script defer src="site.js?v=20261230-labels"></script>
+    <script defer src="data.js?v=20261230-image"></script>
+    <script defer src="history.js?v=20261230-image"></script>
+    <script defer src="site.js?v=20261230-image"></script>
+    <script defer src="export-image.js?v=20261230-image"></script>
   </head>
   <body>
     <header>
@@ -28,7 +29,7 @@
           <button id="timeline" aria-pressed="true">
             <i data-i="time"></i>版本日历</button
           ><button id="tasks" aria-pressed="false">
-            <i data-i="list"></i>活动清单 <span id="count">0/28</span>
+            <i data-i="list"></i>活动清单 <span id="count">0/29</span>
           </button>
         </nav>
         <div class="actions">
@@ -36,13 +37,11 @@
             <i data-i="search"></i></button
           ><button id="help" aria-label="使用帮助" title="使用帮助">
             <i data-i="help"></i></button
-          ><a
-            class="save"
-            href="endfield.ics"
-            download="终末地2.0活动.ics"
-            aria-label="导出日历文件"
-            title="下载近期 20 条关键日程（ICS）"
-            ><i data-i="save"></i><span>导出日历</span></a
+          ><button
+            class="save" id="saveImage"
+            aria-label="下载未来30天时间轴图片"
+            title="下载未来30天时间轴 PNG"
+            ><i data-i="save"></i><span>下载月图</span></button
           >
         </div>
       </div>

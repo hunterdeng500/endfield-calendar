@@ -2973,24 +2973,6 @@ const historyEvents = [
     "archive": true
   },
   {
-    "id": "hist-season-alert",
-    "category": 4,
-    "version": "1.7 穿越甚大蘑境与你相逢",
-    "title": "战争回响·警觉赛季",
-    "date": "2026-12-16 12:00 — 2027-01-07 维护前",
-    "a": "3新增关卡普通难度300嵌晶玉",
-    "b": "依据官方公告整理。 2.0维护时刻尚待正式公告。",
-    "links": [
-      [
-        "公告来源",
-        "https://endfield.hypergryph.com/news/5979"
-      ]
-    ],
-    "start": "2026-12-16T12:00:00",
-    "end": "2027-01-07T06:00:00",
-    "archive": true
-  },
-  {
     "id": "hist-monument-tyrant",
     "category": 4,
     "version": "1.7 穿越甚大蘑境与你相逢",
@@ -3045,4 +3027,3 @@ const historyEvents = [
     "archive": true
   }
 ];
-
