@@ -1592,3 +1592,19 @@ body:has(dialog[open]) {
 #calendarHead .clip::-webkit-scrollbar { display: none; }
 #calendarHead .clip.drag,
 #calendarHead .clip.drag * { cursor: grabbing; }
+
+/* Clearly signal that the timeline can be swiped, including on narrow screens. */
+.positioner { height: 32px; }
+.positioner > span {
+  align-self: stretch;
+  background: var(--gold);
+  color: #17191d;
+  font-size: .875rem;
+  font-weight: 750;
+  white-space: nowrap;
+  border-right: 1px solid #d3b400;
+}
+@media (max-width: 740px) {
+  .positioner { height: 30px; }
+  .positioner > span { font-size: .8125rem; }
+}
