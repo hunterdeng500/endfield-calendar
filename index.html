@@ -10,13 +10,14 @@
     />
     <title>苍白的终结者 · 终末地版本日历</title>
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="site.css?v=20261231-history-art" />
-    <link rel="preload" href="art/cover.webp" as="image" />
+    <link rel="stylesheet" href="site.css?v=20270101-perf" />
+    <link rel="preload" href="art/cover.webp" as="image" media="(min-width:741px)" />
+    <link rel="preload" href="art/cover-mobile.webp" as="image" media="(max-width:740px)" />
     <script defer src="data.js?v=20261230-transition"></script>
     <script defer src="history.js?v=20261230-image"></script>
     <script defer src="history-art.js?v=20261231-history-art"></script>
-    <script defer src="site.js?v=20261231-history-art"></script>
-    <script defer src="export-image.js?v=20261230-watermark"></script>
+    <script defer src="site.js?v=20270101-perf"></script>
+    <script defer src="export-image.js?v=20270101-perf"></script>
   </head>
   <body>
     <header>
@@ -50,14 +51,14 @@
     <main>
       <div class="hero">
         <div class="wrap cover">
-          <img
+          <picture style="display:contents"><source media="(max-width:740px)" srcset="art/cover-mobile.webp"><img
             class="illustration"
             src="art/cover.webp"
             alt=""
             fetchpriority="high"
             width="960"
             height="510"
-          />
+          /></picture>
           <div class="heroText">
             <div class="version"><strong>V2.0</strong> 一周年庆典</div>
             <h1>苍白的终结者</h1>

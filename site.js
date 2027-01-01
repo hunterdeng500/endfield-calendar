@@ -318,11 +318,13 @@ const fmt = (i) => {
   const d = days[i];
   return String(d.getUTCMonth() + 1).padStart(2, "0") + "." + String(d.getUTCDate()).padStart(2, "0");
 };
+let selectedDay = -1;
 const classDay = (i) =>
+  (i === selectedDay ? " selectedDay" : "") +
   (i === indexToday ? " current" : "") +
   (versionDays.has(i) ? " versionBoundary" : "") +
   ([0, 6].includes(days[i].getUTCDay()) ? " weekend" : "") +
-  (versionDays.has(i) || [22, 37, 43].map(n => n + originShift).includes(i) ? " important" : "");
+  (versionDays.has(i) || [22 + originShift, 37 + originShift, 43 + originShift].includes(i) ? " important" : "");
 // Also support the previously deployed HTML during a CDN cache transition.
 if (!$("#versions")) {
   const strip = document.createElement("div");
@@ -337,54 +339,74 @@ $("#versions").innerHTML = historyVersions.map((v, i) => {
   return '<div class="versionSegment" style="--duration:' + duration +
     '" title="V' + v.label + '"><span>V' + v.label + '</span></div>';
 }).join("");
-$("#dates").innerHTML = days
-  .map(
-    (d, i) =>
-      '<button class="date' +
-      classDay(i) +
-      '" data-day="' +
-      i +
-      '" aria-label="查看 ' +
-      fmt(i) +
-      ' 的活动"><b>' +
-      (i === 0 || d.getUTCDate() === 1 ? fmt(i) : fmt(i).slice(-2)) +
-      "</b><small>" +
-      (i === indexToday ? "今天" : "周" + "日一二三四五六"[d.getUTCDay()]) +
-      "</small></button>",
-  )
-  .join("");
+// The picker retains every day, while only the visible dates and a small
+// overscan are mounted in the horizontal timeline.
+const dateStrip = $("#dates");
+function dateButton(i) {
+  const d = days[i];
+  return '<button class="date' + classDay(i) + '" style="--i:' + i +
+    '" data-day="' + i + '" aria-label="查看 ' + fmt(i) +
+    ' 的活动"><b>' +
+    (i === 0 || d.getUTCDate() === 1 ? fmt(i) : fmt(i).slice(-2)) +
+    '</b><small>' + (i === indexToday ? "今天" : "周" + "日一二三四五六"[d.getUTCDay()]) +
+    "</small></button>";
+}
 $("#filters").innerHTML = names
   .map((n, i) => '<button data-g="' + i + '">' + n + "</button>")
   .join("");
-// Leave distant banners unloaded until they approach the scrolling viewport.
-const artwork =
-  "IntersectionObserver" in window
-    ? new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries)
-            if (entry.isIntersecting) {
-              const img = entry.target;
-              img.src = img.dataset.src;
-              artwork.unobserve(img);
-            }
-        },
-        { rootMargin: "180px 210px" },
-      )
-    : null;
+// Decode only artwork that is still near the viewport after a swipe. Images
+// already requested (and therefore cached) can be restored immediately.
+let scrollIdleTimer = 0, scrolling = false;
+const pendingArt = new Set(), requestedArt = new Set();
+function showArt(img) {
+  if (!img.isConnected) return;
+  const src = img.dataset.src;
+  const thumb = img.dataset.thumb;
+  img.src = thumb && matchMedia("(max-width:740px)").matches ? thumb : src;
+  requestedArt.add(img.src);
+  if (artwork) artwork.unobserve(img);
+  pendingArt.delete(img);
+}
+function finishScrollArt() {
+  scrolling = false;
+  scrollIdleTimer = 0;
+  for (const img of pendingArt) { pendingArt.delete(img); showArt(img); }
+}
+function noteScroll() {
+  scrolling = true;
+  if (scrollIdleTimer) clearTimeout(scrollIdleTimer);
+  scrollIdleTimer = setTimeout(finishScrollArt, 100);
+}
+const artwork = "IntersectionObserver" in window
+  ? new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const img = entry.target;
+        if (!entry.isIntersecting) { pendingArt.delete(img); continue; }
+        const chosen = img.dataset.thumb && matchMedia("(max-width:740px)").matches ? img.dataset.thumb : img.dataset.src;
+        if (!scrolling || requestedArt.has(new URL(chosen, document.baseURI).href)) showArt(img);
+        else pendingArt.add(img);
+      }
+    }, { rootMargin: "70px 110px" })
+  : null;
+// Small mobile thumbnails are only used for the banner; detail keeps the full image.
+const mobileThumbs = new Set(["rossi","war","nam","zhuang","wolf","sword","gun","boat","login","choose","three","look","map","ink","story","week","san","rogue","pop","concert","pizza","festival","book","free","finish","code","inbox","carry","scratch","mini","more"]);
 function lazy(art) {
-  return (artwork ? "data-src" : "src") + '="art/' + art + '.webp"';
+  const src = 'art/' + art + '.webp';
+  return (artwork ? "data-src" : "src") + '="' + src + '"' +
+    (mobileThumbs.has(art) ? ' data-thumb="art/thumb/' + art + '.webp"' : '');
 }
 function watch() {
   if (artwork)
     $$("img[data-src]:not([src])").forEach((img) => artwork.observe(img));
 }
-function band(raw) {
-  const [id, start, end, title, sub, color, tag, defaultArt = id, mode] = visualBand(raw);
+function band(raw, geometry = visualBand(raw)) {
+  const [id, start, end, title, sub, color, tag, defaultArt = id, mode] = geometry;
   const info = historyArt[id], art = info?.file || defaultArt;
   const hasArt = info || (!db[id].archive && !db[id].noArt);
   let [c, a] = palettes[color];
   return (
     '<div class="band ' +
+    (completed.has(id) ? "done " : "") +
     (mode ? "pin " : "") +
     (db[id].archive ? "historical " : "") +
     (info ? "hasArchiveArt " : "") +
@@ -423,7 +445,6 @@ function band(raw) {
 }
 $("#lanes").innerHTML =
   '<div class="grid">' +
-  days.map((_, i) => '<span class="' + classDay(i) + '"></span>').join("") +
   "</div>" +
   tracks
     .slice(1)
@@ -442,7 +463,6 @@ $("#lanes").innerHTML =
               '<div class="row' +
               (ri > 1 ? " extra" : "") +
               '" data-track="' + ri + '">' +
-              row.map(band).join("") +
               "</div>",
           )
           .join("") +
@@ -450,9 +470,92 @@ $("#lanes").innerHTML =
     )
     .join("");
 const laneRows = $$(".lane").map((lane, i) => ({
-  rows: Array.from(lane.querySelectorAll(".row")),
-  data: tracks[i + 1]
+  lane,
+  rows: Array.from(lane.querySelectorAll(".row")).map((row, ri) => ({
+    row,
+    data: tracks[i + 1][ri].map(raw => ({ raw, box: visualBand(raw) })),
+    mounted: new Map()
+  }))
 }));
+const grid = $(".grid"), template = document.createElement("template");
+const mountedDates = new Map(), mountedGrid = new Map();
+let windowFirst = -1, windowEnd = -1, windowFilter = -1;
+function node(html) {
+  template.innerHTML = html;
+  return template.content.firstElementChild;
+}
+function removeMounted(el) {
+  if (artwork) el.querySelectorAll("img[data-src]").forEach(img => { artwork.unobserve(img); pendingArt.delete(img); });
+  el.remove();
+}
+function updateDateWindow(container, map, first, end, factory) {
+  for (const [i, el] of map) {
+    if (i < first || i >= end) {
+      // Do not abruptly blur a keyboard-focused date.
+      if (el === document.activeElement) continue;
+      el.remove();
+      map.delete(i);
+    }
+  }
+  // Keep DOM order chronological for tab navigation. Batch missing nodes.
+  for (let i = end - 1; i >= first; i--) {
+    if (map.has(i)) continue;
+    const el = node(factory(i));
+    container.insertBefore(el, map.get(i + 1) || null);
+    map.set(i, el);
+  }
+}
+function mountWindow(left, right) {
+  // Tile boundaries avoid replacing content when crossing every individual day;
+  // a four-day buffer allows native scrolling between animation frames.
+  const margin = 6, buffer = 12;
+  if (windowFilter === active && (windowFirst === 0 || left - windowFirst >= margin) &&
+      (windowEnd === dayCount || windowEnd - right > margin)) return;
+  const first = Math.max(0, left - buffer), end = Math.min(dayCount, right + buffer + 1);
+  windowFirst = first; windowEnd = end; windowFilter = active;
+  updateDateWindow(dateStrip, mountedDates, first, end, dateButton);
+  for (const lane of laneRows) {
+    for (const {row, data, mounted} of lane.rows) {
+      const wanted = lane.lane.hidden ? [] : data.filter(({box}) =>
+        box[1] + 1 < end && box[2] + 1 > first);
+      const keep = new Set(wanted);
+      for (const [entry, el] of mounted) {
+        if (!keep.has(entry)) { removeMounted(el); mounted.delete(entry); }
+      }
+      const fragment = document.createDocumentFragment(), images = [];
+      for (const entry of wanted) {
+        if (mounted.has(entry)) continue;
+        const el = node(band(entry.raw, entry.box));
+        el.querySelectorAll("img[data-src]").forEach(img => images.push(img));
+        fragment.append(el); mounted.set(entry, el);
+      }
+      row.append(fragment);
+      if (artwork) images.forEach(img => artwork.observe(img));
+    }
+  }
+}
+const specialGridDays = new Set([...versionDays, indexToday].filter(i => i >= 0 && i < dayCount));
+for (const i of specialGridDays) {
+  const el = node('<span class="' + classDay(i) + '" style="--i:' + i + '"></span>');
+  grid.append(el); mountedGrid.set(i, el);
+}
+function markSelected(i) {
+  for (const el of [mountedDates.get(selectedDay), mountedGrid.get(selectedDay)]) {
+    if (el) el.classList.remove("selectedDay");
+  }
+  if (selectedDay >= 0 && !specialGridDays.has(selectedDay)) {
+    mountedGrid.get(selectedDay)?.remove();
+    mountedGrid.delete(selectedDay);
+  }
+  selectedDay = i;
+  if (i >= 0 && !mountedGrid.has(i)) {
+    const el = node('<span class="' + classDay(i) + '" style="--i:' + i + '"></span>');
+    grid.append(el); mountedGrid.set(i, el);
+  }
+  for (const el of [mountedDates.get(i), mountedGrid.get(i)]) {
+    if (el) el.classList.add("selectedDay");
+  }
+}
 function renderCards(arr) {
   return arr.length
     ? '<div class="cards">' +
@@ -531,6 +634,8 @@ function drawList() {
   updateChecks();
 }
 function render() {
+  windowFilter = -1;
+  rowWindowLeft = rowWindowRight = -1;
   $$("#filters button").forEach((el, i) =>
     el.setAttribute("aria-pressed", i === active),
   );
@@ -688,37 +793,48 @@ function layout(index) {
     Math.min(100, (100 * space) / (dayCount * step)) + "%",
   );
   sc.scrollLeft = index * step;
-  sync();
+  sync(true);
 }
 const clip = $(".clip"),
   prev = $("#prev"),
   next = $("#next"),
   month = $("#month");
-let lastHeaderX = 0;
-function sync() {
+let lastHeaderX = 0, syncFrame = 0, rowWindowLeft = -1, rowWindowRight = -1;
+function requestSync() {
+  if (!syncFrame) syncFrame = requestAnimationFrame(() => { syncFrame = 0; sync(); });
+}
+function sync(force = false) {
   if (checking) return;
-  let x = sc.scrollLeft,
-    max = Math.max(0, dayCount * step - space);
+  if (force && syncFrame) { cancelAnimationFrame(syncFrame); syncFrame = 0; }
+  const x = sc.scrollLeft, max = Math.max(0, dayCount * step - space);
   saved = x / step;
-  clip.scrollLeft = x;
-  lastHeaderX = clip.scrollLeft;
+  if (Math.abs(x - lastHeaderX) >= .5 || force) {
+    lastHeaderX = x;
+    clip.scrollLeft = x;
+  }
   slider.value = max > 0 ? (1000 * x) / max : 0;
-  let left = Math.max(0, Math.min(dayCount - 1, Math.floor(saved + 0.001))),
+  const left = Math.max(0, Math.min(dayCount - 1, Math.floor(saved + 0.001))),
     right = Math.max(left, Math.min(dayCount - 1, Math.ceil((x + space) / step) - 1));
-  let m = (days[left].getUTCMonth() + 1) + " 月";
+  if (prev.disabled !== (x < 1)) prev.disabled = x < 1;
+  if (next.disabled !== (x >= max - 1)) next.disabled = x >= max - 1;
+  mountWindow(left, right);
+  if (!force && left === rowWindowLeft && right === rowWindowRight) return;
+  rowWindowLeft = left; rowWindowRight = right;
+  const m = (days[left].getUTCMonth() + 1) + " 月";
   month.title = days[left].getUTCFullYear() + "年" + m;
   if (month.textContent !== m) month.textContent = m;
-  let label = fmt(left) + " 至 " + fmt(right);
+  const label = fmt(left) + " 至 " + fmt(right);
   if (slider.getAttribute("aria-valuetext") !== label)
     slider.setAttribute("aria-valuetext", label);
-  if (prev.disabled !== x < 1) prev.disabled = x < 1;
-  if (next.disabled !== x >= max - 1) next.disabled = x >= max - 1;
-  // Do not reserve space for archival rows whose events are outside the viewport.
-  // Each category keeps at least one row so the category rail never disappears.
+  // Evaluate row height changes only when the date range changes, not on
+  // every pixel. DOM writes are batched after reading the scroll position.
   for (const lane of laneRows) {
-    const shown = lane.data.map(row => row.some(b => b[1] + 1 < right + 2 && b[2] + 1 > left - 1));
+    if (lane.lane.hidden) continue;
+    const shown = lane.rows.map(({data}) =>
+      data.some(({raw:b}) => b[1] + 1 < right + 2 && b[2] + 1 > left - 1));
     if (!shown.some(Boolean)) shown[0] = true;
-    lane.rows.forEach((row, i) => { if (row.hidden === shown[i]) row.hidden = !shown[i]; });
+    lane.rows.forEach(({row}, i) => { if (row.hidden === shown[i]) row.hidden = !shown[i]; });
+    lane.lane.classList.toggle("hasExtra", shown.slice(2).some(Boolean));
   }
 }
 function scroll(x, instant = false) {
@@ -730,17 +846,14 @@ function scroll(x, instant = false) {
       ? "instant"
       : "smooth",
   });
-  if (instant) sync();
+  if (instant) sync(true);
 }
 // Jump directly instead of animating across hundreds of dates. The visible row
 // count changes by version; an interrupted smooth scroll can otherwise stop early.
 function jumpToDay(value) {
   const i = +value;
   if (!Number.isInteger(i) || i < 0 || i >= dayCount) return;
-  $$(".selectedDay").forEach(el => el.classList.remove("selectedDay"));
-  const target = $('[data-day="' + i + '"]');
-  target.classList.add("selectedDay");
-  $(".grid").children[i].classList.add("selectedDay");
+  markSelected(i);
   // Closing a modal restores focus to the opener; scroll only after this is done.
   dialog.close();
   scroll(i * step, true);
@@ -750,13 +863,15 @@ const turn = (dir) =>
   scroll(
     sc.scrollLeft + dir * step * Math.max(1, Math.floor(space / step) - 1),
   );
-sc.addEventListener("scroll", sync, { passive: true });
+sc.addEventListener("scroll", () => { noteScroll(); requestSync(); }, { passive: true });
 // The header is a native horizontal scroll surface too (touch and trackpads).
 // Ignore scroll events generated by sync() so they never interrupt an arrow jump.
 clip.addEventListener("scroll", () => {
   if (checking || Math.abs(clip.scrollLeft - lastHeaderX) < 0.5) return;
-  sc.scrollTo({ left: clip.scrollLeft, behavior: "instant" });
-  sync();
+  noteScroll();
+  lastHeaderX = clip.scrollLeft;
+  sc.scrollLeft = lastHeaderX;
+  requestSync();
 }, { passive: true });
 slider.oninput = () => {
   scroll((Math.max(0, dayCount * step - space) * slider.value) / 1000, true);
@@ -790,7 +905,7 @@ $("#jump").onclick = () =>
       "</div>",
   );
 $("#today").onclick = () => {
-  $$(".selectedDay").forEach((el) => el.classList.remove("selectedDay"));
+  markSelected(-1);
   scroll(Math.max(0, indexToday - 1) * step, true);
 };
 if (indexToday < 0 || indexToday >= dayCount) {
@@ -803,7 +918,7 @@ $("#pending").onchange = drawList;
 $("#find").onclick = search;
 $("#help").onclick = () =>
   show(
-    '<h2 id="title">使用日历</h2><p>拖动日期栏、版本栏或下方活动时间轴，也可滑动触控板或使用上方滑轨翻阅。点击日期查看当天项目，点色条查奖励和官方链接。历史活动自2026年1月22日公测起收录；点月份可按版本跳转。仅记录开启节点及跨期推算均在详情注明，历史档案不计当前清单。版本标线按换版日期显示，维护前和更新后的活动条对齐该日期；明确至几点结束的活动仍按实际时间显示。</p><p>把焦点放到时间轴后，用左右方向键移动一天，Page Up 和 Page Down 翻页，Home 和 End 到达两端。按 / 搜索，Esc 关闭弹窗。</p><p>清单只保存在当前浏览器。点击右上角“下载月图”可保存从今天起未来 30 天的 PNG 时间轴（末尾不足 30 天时回填较早日期，不受当前筛选影响）。国服时间为 UTC+8，资料整理于 2026 年 12 月 30 日。</p>',
+    '<h2 id="title">使用日历</h2><p>拖动日期栏、版本栏或下方活动时间轴，也可滑动触控板或使用上方滑轨翻阅。点击日期查看当天项目，点色条查奖励和官方链接。历史活动自2026年1月22日公测起收录；点月份可按版本跳转。仅记录开启节点及跨期推算均在详情注明，历史档案不计当前清单。版本标线按换版日期显示，维护前和更新后的活动条对齐该日期；明确至几点结束的活动仍按实际时间显示。</p><p>把焦点放到时间轴后，用左右方向键移动一天，Page Up 和 Page Down 翻页，Home 和 End 到达两端。按 / 搜索，Esc 关闭弹窗。</p><p>清单只保存在当前浏览器。点击右上角“下载月图”可保存从今天起未来 30 天的 PNG 时间轴（末尾不足 30 天时仅导出已收录的未来日期，不受当前筛选影响）。国服时间为 UTC+8，资料整理于 2026 年 12 月 30 日。</p>',
   );
 $("#back").onclick = () => window.scrollTo(0, 0);
 $("#close").onclick = () => dialog.close();
@@ -843,7 +958,8 @@ window.addEventListener("pointermove", (e) => {
     suppress = true;
   }
   e.preventDefault();
-  scroll(drag.start - delta, true);
+  sc.scrollLeft = Math.max(0, Math.min(dayCount * step - space, drag.start - delta));
+  requestSync();
 });
 function stopDrag() {
   drag = null;
@@ -917,7 +1033,7 @@ $("#dates").addEventListener("focusin", (e) => {
     let x = +e.target.dataset.day * step;
     if (x < sc.scrollLeft || x + step > sc.scrollLeft + space)
       sc.scrollLeft = x;
-    sync();
+    sync(true);
   }
 });
 let measuredWidth = 0;

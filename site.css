@@ -1306,27 +1306,27 @@ body:has(dialog[open]) {
 .lane[data-type="2"] .row {
   height: auto;
 }
-.tracks:has(.extra:not([hidden])) .eventText {
+.lane.hasExtra .tracks .eventText {
   gap: 1px;
 }
-.lane[data-type="1"] .tracks:has(.extra:not([hidden])) .eventText b {
+.lane[data-type="1"].hasExtra .tracks .eventText b {
   font-size: 1.15rem;
 }
-.lane[data-type="2"] .tracks:has(.extra:not([hidden])) .eventText {
+.lane[data-type="2"].hasExtra .tracks .eventText {
   flex-direction: row;
   gap: 14px;
   align-items: center;
 }
-.lane[data-type="2"] .tracks:has(.extra:not([hidden])) .eventText b {
+.lane[data-type="2"].hasExtra .tracks .eventText b {
   font-size: 1rem;
 }
-.lane[data-type="2"] .tracks:has(.extra:not([hidden])) .eventText em {
+.lane[data-type="2"].hasExtra .tracks .eventText em {
   display: none;
 }
-.lane[data-type="2"] .tracks:has(.extra:not([hidden])) .eventText small {
+.lane[data-type="2"].hasExtra .tracks .eventText small {
   font-size: 0.84rem;
 }
-.lane[data-type="2"] .tracks:has(.extra:not([hidden])) .eventText b {
+.lane[data-type="2"].hasExtra .tracks .eventText b {
   flex-shrink: 0;
 }
 [data-id="login"] {
@@ -1424,13 +1424,13 @@ body:has(dialog[open]) {
   .lane[data-type="2"] .tracks {
     height: 145px;
   }
-  .lane[data-type="2"] .tracks:has(.extra:not([hidden])) .eventText {
+  .lane[data-type="2"].hasExtra .tracks .eventText {
     gap: 5px;
   }
-  .lane[data-type="2"] .tracks:has(.extra:not([hidden])) .eventText small {
+  .lane[data-type="2"].hasExtra .tracks .eventText small {
     font-size: 0.77rem;
   }
-  .lane[data-type="2"] .tracks:has(.extra:not([hidden])) .art {
+  .lane[data-type="2"].hasExtra .tracks .art {
     opacity: 0.56;
   }
   .eventText small {
@@ -1458,7 +1458,7 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 740px) {
-  .lane[data-type="1"] .tracks:has(.extra:not([hidden])) .eventText b {
+  .lane[data-type="1"].hasExtra .tracks .eventText b {
     font-size: 1rem;
   }
   .eventText small {
@@ -1659,3 +1659,27 @@ body:has(dialog[open]) {
   font-size: .8rem; text-align: right; color: #4b5563;
 }
 .archiveArtCaption a { color: inherit; text-decoration: underline; }
+
+/* Keep the full native scroll geometry, mounting only a small moving window
+   of date cells and activity bands. Decorative grid elements are independent. */
+#dates { position: relative; display: block; width: calc(var(--days) * var(--day)); height: 68px; }
+#dates .date { position: absolute; top: 0; left: calc(var(--i) * var(--day)); width: var(--day); }
+.grid { display: block; }
+.grid span { position: absolute; inset-block: 0; left: calc(var(--i) * var(--day)); width: var(--day); }
+.row { contain: layout style; }
+@media (max-width: 740px) { #dates { height: 57px; } }
+
+.grid {
+  background-image:
+    repeating-linear-gradient(to right, #e8eaef 0 1px, transparent 1px var(--day)),
+    repeating-linear-gradient(to right, transparent 0 calc(2 * var(--day)), #f5f6f9 calc(2 * var(--day)) calc(4 * var(--day)), transparent calc(4 * var(--day)) calc(7 * var(--day)));
+}
+.grid span { background: transparent; border-left: 0; }
+.grid .weekend { background: transparent; }
+.grid .current { background: #ffdf1918; border-left: 2px solid #edc711; }
+.grid .versionBoundary { border-left: 2px solid #d6b715; }
+.grid .selectedDay { background: #ffde151e; box-shadow: inset 2px 0 #ffcc13; }
+
+/* Contain each independent track and skip offscreen complex card contents. */
+.row { contain: layout style paint; }
+.band { content-visibility: auto; contain-intrinsic-size: auto 70px; }

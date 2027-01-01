@@ -26,8 +26,9 @@
     ctx.fillStyle = color; ctx.fillRect(x,y,w,h);
   }
   function buildImage() {
-    // If the stored calendar has ended, export its final 30 days, not an empty image.
-    const first = Math.min(Math.max(0, indexToday), Math.max(0, dayCount - 30));
+    // Export only civil dates on or after today in the UTC+8 server timezone.
+    const first = Math.max(0, indexToday);
+    if (first >= dayCount) return null;
     const end = Math.min(dayCount, first + 30);
     const count = end - first, contentW = count * px, width = pad * 2 + rail + contentW;
     const canvas = document.createElement("canvas");
@@ -129,7 +130,9 @@
     try {
       // Wait for web-font fallback and allow time for the button to repaint.
       if(document.fonts?.ready)await document.fonts.ready;
-      const {canvas,filename}=buildImage();
+      const result=buildImage();
+      if (!result) { alert("当前日历尚未收录今天及之后的日程，请等待更新。"); return; }
+      const {canvas,filename}=result;
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
       if(!blob)throw Error("图片生成失败");
       const url=URL.createObjectURL(blob),a=document.createElement("a");
